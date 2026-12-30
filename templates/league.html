@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ league.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container"><a class="navbar-brand" href="{{ url_for('dashboard') }}">OneAndDone FF</a>
+    <span class="navbar-text ms-auto">{{ session.username }} | <a href="{{ url_for('logout') }}" class="text-light">Logout</a></span>
+  </div>
+</nav>
+<div class="container">
+    <h2>{{ league.name }} <small class="text-muted">({{ league.season }} · {{ league.scoring }})</small></h2>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+    <p>Members ({{ members|length }}/10):
+        {% for m in members %}{{ m.username }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% if session.user_id == league.commissioner_id %}
+    <form method="post" action="{{ url_for('generate_matchups', league_id=league.id, week=week) }}" class="mb-3">
+        <button class="btn btn-warning btn-sm">Generate Matchups for Week {{ week }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('join_league', league_id=league.id) }}" class="mb-3">
+        <button class="btn btn-outline-primary btn-sm">Join this League</button>
+    </form>
+    <h3>Week {{ week }} Matchups</h3>
+    <div class="mb-3">
+        <a href="{{ url_for('league', league_id=league.id, week=week-1) }}" class="btn btn-sm btn-secondary">Prev</a>
+        <a href="{{ url_for('league', league_id=league.id, week=week+1) }}" class="btn btn-sm btn-secondary">Next</a>
+        <a href="{{ url_for('set_lineup', league_id=league.id, week=week) }}" class="btn btn-sm btn-success">Set My Lineup</a>
+    </div>
+    {% if matchups %}
+    <div class="list-group">
+        {% for m in matchups %}
+        <a href="{{ url_for('view_matchup', league_id=league.id, week=week, home_id=m.home_id, away_id=m.away_id) }}" class="list-group-item list-group-item-action">
+            {{ m.home_name }} vs {{ m.away_name }}
+            {% if m.home_score or m.away_score %} ({{ m.home_score|round(1) }} - {{ m.away_score|round(1) }}){% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No matchups yet for this week.</p>
+    {% endif %}
+</div>
+</body>
+</html>
