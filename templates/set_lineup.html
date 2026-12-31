@@ -22,6 +22,7 @@
         h2, h4 { color: #ff8c00; text-transform: uppercase; letter-spacing: 1px; }
         input, select { background: #4a3218 !important; color: #fff !important; border: 2px solid #ff8c00 !important; }
         .injury { color: #ff4444; font-weight: bold; }
+        .pts { color: #ff8c00; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -33,7 +34,7 @@
     </nav>
     <div class="container-fluid mt-4">
         <h2>SET LINEUP - WEEK {{ week }}</h2>
-        <p class="text-info">Players sorted by position, then by team. Each slot locks when that player's game kicks off.</p>
+        <p class="text-info">Players sorted by season points (highest first). Filter by position to see only that position ranked by points.</p>
         {% if trending %}
         <div class="mb-3">
             <strong>Trending Adds (24h):</strong>
@@ -84,6 +85,7 @@
                                     <th>Name</th>
                                     <th>Pos</th>
                                     <th>Team</th>
+                                    <th>Season Pts</th>
                                     <th>Proj</th>
                                     <th>Injury</th>
                                     <th></th>
@@ -100,21 +102,10 @@
         let currentSlot = null;
         let allPlayers = [];
         const projections = {{ projections | tojson }};
-        const posOrder = {"QB": 0, "RB": 1, "WR": 2, "TE": 3, "DEF": 4};
 
         async function loadPlayers() {
-            const res = await fetch('/api/players');
+            const res = await fetch('/api/players?season={{ league.season }}&scoring={{ league.scoring }}');
             allPlayers = await res.json();
-            // Sort by position, then team, then name
-            allPlayers.sort((a, b) => {
-                const pa = posOrder[a.position] ?? 99;
-                const pb = posOrder[b.position] ?? 99;
-                if (pa !== pb) return pa - pb;
-                const ta = (a.team || "ZZZ");
-                const tb = (b.team || "ZZZ");
-                if (ta !== tb) return ta.localeCompare(tb);
-                return (a.name || "").localeCompare(b.name || "");
-            });
             filterPlayers();
         }
 
@@ -123,16 +114,20 @@
             const pos = document.getElementById('posFilter').value;
             const body = document.getElementById('playerBody');
             body.innerHTML = '';
-            allPlayers.filter(p => {
+            let filtered = allPlayers.filter(p => {
                 if (q && !p.name.toLowerCase().includes(q)) return false;
                 if (pos && p.position !== pos) return false;
                 return true;
-            }).forEach(p => {
+            });
+            // Already sorted by season_pts from the API; re-sort in case of filter
+            filtered.sort((a, b) => (b.season_pts || 0) - (a.season_pts || 0));
+            filtered.forEach(p => {
                 const proj = projections[p.id];
                 const projPts = proj ? proj.pts : '';
+                const pts = p.season_pts != null ? p.season_pts : '';
                 const tr = document.createElement('tr');
                 const safeName = (p.name || "").replace(/'/g, "\\'");
-                tr.innerHTML = `<td>${p.name}</td><td>${p.position}</td><td>${p.team || ''}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${safeName}')">Select</button></td>`;
+                tr.innerHTML = `<td>${p.name}</td><td>${p.position}</td><td>${p.team || ''}</td><td class="pts">${pts}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${safeName}')">Select</button></td>`;
                 body.appendChild(tr);
             });
         }
