@@ -11,7 +11,6 @@
         .btn-primary { background: #ff8c00; color: #2a1c0e; border: none; font-weight: bold; }
         .btn-primary:hover { background: #e67e00; }
         h2 { color: #ff8c00; text-transform: uppercase; }
-        a.btn { display: inline-block; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -33,7 +32,9 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ league.name }}</h5>
                     <p class="card-text">Season: {{ league.season }} • Scoring: {{ league.scoring }}</p>
-                    <a href="/league/{{ league.id }}" class="btn btn-primary">ENTER LEAGUE</a>
+                    <form method="get" action="/league/{{ league.id }}" style="display:inline;">
+                        <button type="submit" class="btn btn-primary">ENTER LEAGUE</button>
+                    </form>
                 </div>
             </div>
             {% endfor %}
