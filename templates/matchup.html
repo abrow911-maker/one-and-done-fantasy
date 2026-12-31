@@ -1,55 +1,67 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Matchup</title>
+    <title>Matchup - OneAndDone FF</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #3d2914; color: #fff; font-family: 'Arial Black', Arial, sans-serif; }
+        .navbar { background: #2a1c0e !important; border-bottom: 4px solid #ff8c00; }
+        .navbar-brand, .navbar-text a { color: #ff8c00 !important; font-weight: bold; }
+        .card, .list-group-item { background: #4a3218; border: 2px solid #ff8c00 !important; color: #fff; }
+        .score { font-size: 2rem; color: #ff8c00; font-weight: bold; }
+        h2, h3 { color: #ff8c00; text-transform: uppercase; }
+        .hidden { color: #888; font-style: italic; }
+    </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-  <div class="container"><a class="navbar-brand" href="{{ url_for('dashboard') }}">OneAndDone FF</a></div>
-</nav>
-<div class="container">
-    <h2>{{ home_name }} vs {{ away_name }} — Week {{ week }}</h2>
-    <div class="alert alert-info">
-        Players are revealed one-by-one when <strong>their individual game kicks off</strong>.
-        Thursday night players appear Thursday; Sunday players stay hidden until their kickoff.
-        Refresh the page to update.
-    </div>
-    <div class="row">
-        <div class="col-md-6">
-            <h3>{{ home_name }} ({{ home_score|round(1) }})</h3>
-            {% if home_lineup %}
-            <ul class="list-group">
-                {% for p in home_lineup %}
-                <li class="list-group-item {% if p.hidden %}text-muted{% elif p.started %}list-group-item-success{% endif %}">
-                    {{ p.position }}: {{ p.player_name }}
-                    {% if p.started and not p.hidden %}({{ p.points|round(1) }}){% endif %}
-                    {% if p.hidden %}<span class="badge bg-secondary float-end">Hidden until kickoff</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="text-muted">No lineup set</p>
-            {% endif %}
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">ONE AND DONE FF</a>
+            <span class="navbar-text text-white">{{ session.username }} | <a href="/logout">LOGOUT</a></span>
         </div>
-        <div class="col-md-6">
-            <h3>{{ away_name }} ({{ away_score|round(1) }})</h3>
-            {% if away_lineup %}
-            <ul class="list-group">
-                {% for p in away_lineup %}
-                <li class="list-group-item {% if p.hidden %}text-muted{% elif p.started %}list-group-item-success{% endif %}">
-                    {{ p.position }}: {{ p.player_name }}
-                    {% if p.started and not p.hidden %}({{ p.points|round(1) }}){% endif %}
-                    {% if p.hidden %}<span class="badge bg-secondary float-end">Hidden until kickoff</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="text-muted">No lineup set</p>
-            {% endif %}
+    </nav>
+    <div class="container mt-4">
+        <h2>{{ home_name }} vs {{ away_name }} — WEEK {{ week }}</h2>
+        <div class="alert alert-info">
+            Players are revealed one-by-one when <strong>their individual game kicks off</strong>.
+            Thursday night players appear Thursday; Sunday players stay hidden until their kickoff.
+            Refresh the page to update.
         </div>
+        <div class="row">
+            <div class="col-md-6">
+                <h3>{{ home_name }} <span class="score">{{ home_score|round(1) }}</span></h3>
+                {% if home_lineup %}
+                <ul class="list-group">
+                    {% for p in home_lineup %}
+                    <li class="list-group-item {% if p.hidden %}hidden{% elif p.started %}list-group-item-success{% endif %}">
+                        {{ p.position }}: {{ p.player_name }}
+                        {% if p.started and not p.hidden %}({{ p.points|round(1) }}){% endif %}
+                        {% if p.hidden %}<span class="badge bg-secondary float-end">Hidden until kickoff</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No lineup set</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <h3>{{ away_name }} <span class="score">{{ away_score|round(1) }}</span></h3>
+                {% if away_lineup %}
+                <ul class="list-group">
+                    {% for p in away_lineup %}
+                    <li class="list-group-item {% if p.hidden %}hidden{% elif p.started %}list-group-item-success{% endif %}">
+                        {{ p.position }}: {{ p.player_name }}
+                        {% if p.started and not p.hidden %}({{ p.points|round(1) }}){% endif %}
+                        {% if p.hidden %}<span class="badge bg-secondary float-end">Hidden until kickoff</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No lineup set</p>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary mt-3">Back to League</a>
     </div>
-    <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary mt-3">Back to League</a>
-</div>
 </body>
 </html>
