@@ -19,8 +19,8 @@
 <body>
     <nav class="navbar navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="/dashboard">ONE AND DONE FF</a>
-            <span class="navbar-text text-white">{{ session.username }} | <a href="/logout">LOGOUT</a></span>
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">ONE AND DONE FF</a>
+            <span class="navbar-text text-white">{{ session.username }} | <a href="{{ url_for('logout') }}">LOGOUT</a></span>
         </div>
     </nav>
     <div class="container mt-4">
@@ -48,9 +48,9 @@
         {% endif %}
 
         <div class="d-flex justify-content-between mb-3">
-            <a href="?week={{ week-1 }}" class="btn btn-outline-secondary">PREV</a>
+            <a href="{{ url_for('league', league_id=league.id, week=week-1) }}" class="btn btn-outline-secondary">PREV</a>
             <h4>WEEK {{ week }}</h4>
-            <a href="?week={{ week+1 }}" class="btn btn-outline-secondary">NEXT</a>
+            <a href="{{ url_for('league', league_id=league.id, week=week+1) }}" class="btn btn-outline-secondary">NEXT</a>
         </div>
 
         <a href="{{ url_for('set_lineup', league_id=league.id, week=week) }}" class="btn btn-success mb-3">SET MY LINEUP</a>
@@ -67,7 +67,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <p>No matchups yet for this week.</p>
+        <p>No matchups yet for this week. As commissioner, use the button above to generate them once you have at least 2 members.</p>
         {% endif %}
     </div>
 </body>
