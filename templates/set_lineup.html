@@ -42,7 +42,7 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
                 <h2 class="mb-0">SET LINEUP - WEEK {{ week }}</h2>
-                <small class="text-info">Click Choose to filter by that position. Sorted by season points.</small>
+                <small class="text-info">Click Choose to filter by that position. Each player can only be used once.</small>
             </div>
             <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary btn-sm">BACK TO LEAGUE</a>
         </div>
@@ -63,8 +63,8 @@
                         {% endif %}
                     </div>
                     {% if locked %}
-                        <input type="hidden" name="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
-                        <div class="small">{{ existing[i].player_name if existing and existing|length > i else '' }}</div>
+                        <input type="hidden" name="slot_{{ i }}" id="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
+                        <div class="small" id="slot_display_{{ i }}">{{ existing[i].player_name if existing and existing|length > i else '' }}</div>
                     {% else %}
                         <input type="hidden" name="slot_{{ i }}" id="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
                         <div class="small" id="slot_display_{{ i }}">{{ existing[i].player_name if existing and existing|length > i else 'Empty' }}</div>
@@ -110,6 +110,17 @@
         let currentSlot = null;
         let allPlayers = [];
         const projections = {{ projections | tojson }};
+        const totalSlots = {{ slots|length }};
+
+        function getSelectedIds(excludeSlot) {
+            const ids = new Set();
+            for (let i = 0; i < totalSlots; i++) {
+                if (i === excludeSlot) continue;
+                const el = document.getElementById('slot_' + i);
+                if (el && el.value) ids.add(el.value);
+            }
+            return ids;
+        }
 
         async function loadPlayers() {
             const res = await fetch('/api/players?season={{ league.season }}&scoring={{ league.scoring }}');
@@ -122,7 +133,9 @@
             const pos = document.getElementById('posFilter').value;
             const body = document.getElementById('playerBody');
             body.innerHTML = '';
+            const taken = getSelectedIds(currentSlot);
             let filtered = allPlayers.filter(p => {
+                if (taken.has(p.id)) return false;
                 if (q && !p.name.toLowerCase().includes(q)) return false;
                 if (pos === 'FLEX') {
                     if (!['RB','WR','TE'].includes(p.position)) return false;
@@ -144,11 +157,9 @@
         }
 
         function selectSlot(i, slotName) {
-            // Clear previous highlight
             document.querySelectorAll('.slot-box').forEach(el => el.classList.remove('active-slot'));
             document.getElementById('slotbox_' + i).classList.add('active-slot');
             currentSlot = i;
-            // Auto-filter to the slot's position
             const filterVal = slotName === 'FLEX' ? 'FLEX' : slotName;
             document.getElementById('posFilter').value = filterVal;
             filterPlayers();
@@ -163,6 +174,7 @@
             document.getElementById('slot_display_' + currentSlot).textContent = name;
             document.getElementById('slotbox_' + currentSlot).classList.remove('active-slot');
             currentSlot = null;
+            filterPlayers();
         }
 
         loadPlayers();
