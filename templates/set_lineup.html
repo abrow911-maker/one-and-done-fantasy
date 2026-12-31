@@ -29,6 +29,8 @@
         .slot-box { padding: 0.35rem 0.5rem; margin-bottom: 0.35rem; }
         .slot-box .btn { padding: 0.15rem 0.4rem; font-size: 0.75rem; }
         .active-slot { border-color: #ff8c00 !important; box-shadow: 0 0 0 2px #ff8c00; }
+        a.player-link { color: #fff; text-decoration: underline; }
+        a.player-link:hover { color: #ff8c00; }
     </style>
 </head>
 <body>
@@ -42,7 +44,7 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
                 <h2 class="mb-0">SET LINEUP - WEEK {{ week }}</h2>
-                <small class="text-info">Click Choose to filter by that position. Each player can only be used once.</small>
+                <small class="text-info">Click a name for player info. Each player can only be used once.</small>
             </div>
             <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary btn-sm">BACK TO LEAGUE</a>
         </div>
@@ -112,6 +114,15 @@
         const projections = {{ projections | tojson }};
         const totalSlots = {{ slots|length }};
 
+        function openPlayerInfo(espnId, name) {
+            if (espnId) {
+                const url = 'https://www.espn.com/nfl/player/_/id/' + espnId;
+                window.open(url, 'playerinfo', 'width=1000,height=700,scrollbars=yes,resizable=yes');
+            } else {
+                window.open('https://www.google.com/search?q=' + encodeURIComponent(name + ' NFL stats'), 'playerinfo', 'width=1000,height=700,scrollbars=yes,resizable=yes');
+            }
+        }
+
         function getSelectedIds(excludeSlot) {
             const ids = new Set();
             for (let i = 0; i < totalSlots; i++) {
@@ -151,7 +162,8 @@
                 const pts = p.season_pts != null ? p.season_pts : '';
                 const tr = document.createElement('tr');
                 const safeName = (p.name || "").replace(/'/g, "\\'");
-                tr.innerHTML = `<td>${p.name}</td><td>${p.position}</td><td>${p.team || ''}</td><td class="pts">${pts}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${safeName}')">Select</button></td>`;
+                const espnId = p.espn_id || '';
+                tr.innerHTML = `<td><a href="#" class="player-link" onclick="openPlayerInfo('${espnId}', '${safeName}'); return false;">${p.name}</a></td><td>${p.position}</td><td>${p.team || ''}</td><td class="pts">${pts}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${safeName}')">Select</button></td>`;
                 body.appendChild(tr);
             });
         }
