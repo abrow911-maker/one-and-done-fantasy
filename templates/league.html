@@ -41,6 +41,14 @@
             </div>
         </div>
 
+        {% if invite_link %}
+        <div class="alert alert-success mb-3">
+            <strong>INVITE FRIENDS:</strong><br>
+            <input type="text" class="form-control mt-2" value="{{ invite_link }}" readonly onclick="this.select()">
+            <small class="text-muted">Copy this link and send it to friends. When they open it and log in, they'll see a Join button.</small>
+        </div>
+        {% endif %}
+
         {% if session.user_id == league.commissioner_id %}
         <form method="post" action="{{ url_for('generate_matchups', league_id=league.id, week=week) }}" class="mb-3">
             <button type="submit" class="btn btn-primary">GENERATE MATCHUPS FOR WEEK {{ week }}</button>
