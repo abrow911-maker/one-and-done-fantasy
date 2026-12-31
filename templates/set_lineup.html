@@ -4,25 +4,31 @@
     <title>Set Lineup - OneAndDone FF</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background: #3d2914; color: #fff; font-family: 'Arial Black', Arial, sans-serif; }
+        html, body { height: 100%; overflow: hidden; background: #3d2914; color: #fff; font-family: 'Arial Black', Arial, sans-serif; }
         .navbar { background: #2a1c0e !important; border-bottom: 4px solid #ff8c00; }
         .navbar-brand, .navbar-text a { color: #ff8c00 !important; font-weight: bold; }
         .card, .border, .player-table { background: #4a3218; border: 2px solid #ff8c00 !important; }
-        .table { color: #fff; }
+        .table { color: #fff; margin-bottom: 0; }
         .table-dark { background: #2a1c0e; }
         .table-striped > tbody > tr:nth-of-type(odd) { background: #5c3d1e; }
         .btn-success, .btn-primary { background: #ff8c00; color: #2a1c0e; border: none; font-weight: bold; }
         .btn-success:hover, .btn-primary:hover { background: #e67e00; }
         .btn-outline-primary { color: #ff8c00; border-color: #ff8c00; }
         .btn-outline-primary:hover { background: #ff8c00; color: #2a1c0e; }
-        .player-table { max-height: 550px; overflow-y: auto; font-size: 0.85rem; }
         .locked { opacity: 0.6; }
-        th { cursor: pointer; white-space: nowrap; color: #ff8c00; }
-        th:hover { background-color: #5c3d1e; }
-        h2, h4 { color: #ff8c00; text-transform: uppercase; letter-spacing: 1px; }
+        th { white-space: nowrap; color: #ff8c00; }
+        h2, h4 { color: #ff8c00; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
         input, select { background: #4a3218 !important; color: #fff !important; border: 2px solid #ff8c00 !important; }
         .injury { color: #ff4444; font-weight: bold; }
         .pts { color: #ff8c00; font-weight: bold; }
+        .main-wrap { height: calc(100vh - 70px); display: flex; flex-direction: column; padding: 0.5rem 1rem; }
+        .content-row { flex: 1; display: flex; gap: 1rem; min-height: 0; }
+        .roster-col { width: 280px; flex-shrink: 0; overflow-y: auto; }
+        .player-col { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .player-table { flex: 1; overflow-y: auto; font-size: 0.85rem; }
+        .slot-box { padding: 0.35rem 0.5rem; margin-bottom: 0.35rem; }
+        .slot-box .btn { padding: 0.15rem 0.4rem; font-size: 0.75rem; }
+        .active-slot { border-color: #ff8c00 !important; box-shadow: 0 0 0 2px #ff8c00; }
     </style>
 </head>
 <body>
@@ -32,68 +38,70 @@
             <span class="navbar-text text-white">{{ session.username }} | <a href="/logout">LOGOUT</a></span>
         </div>
     </nav>
-    <div class="container-fluid mt-4">
-        <h2>SET LINEUP - WEEK {{ week }}</h2>
-        <p class="text-info">Players sorted by season points (highest first). Filter by position to see only that position ranked by points.</p>
-        {% if trending %}
-        <div class="mb-3">
-            <strong>Trending Adds (24h):</strong>
-            {% for t in trending %}
-            <span class="badge bg-secondary me-1">{{ t.name }} ({{ t.position }}){% if t.proj_pts is not none %} · {{ t.proj_pts }}{% endif %}</span>
-            {% endfor %}
+    <div class="main-wrap">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <h2 class="mb-0">SET LINEUP - WEEK {{ week }}</h2>
+                <small class="text-info">Click Choose to filter by that position. Sorted by season points.</small>
+            </div>
+            <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary btn-sm">BACK TO LEAGUE</a>
         </div>
-        {% endif %}
-        <a href="{{ url_for('league', league_id=league.id, week=week) }}" class="btn btn-secondary mb-3">BACK TO LEAGUE</a>
 
-        <form method="post" action="{{ url_for('save_lineup', league_id=league.id, week=week) }}" id="lineupForm">
-            <div class="row">
-                <div class="col-md-3">
-                    <h4>YOUR ROSTER</h4>
-                    {% for i in range(slots|length) %}
-                    {% set slot = slots[i][0] %}
-                    {% set locked = i in locked_slots %}
-                    <div class="mb-2 p-2 border rounded {% if locked %}locked{% endif %}">
+        <form method="post" action="{{ url_for('save_lineup', league_id=league.id, week=week) }}" id="lineupForm" class="content-row">
+            <div class="roster-col">
+                <h4>YOUR ROSTER</h4>
+                {% for i in range(slots|length) %}
+                {% set slot = slots[i][0] %}
+                {% set locked = i in locked_slots %}
+                <div class="slot-box border rounded {% if locked %}locked{% endif %}" id="slotbox_{{ i }}">
+                    <div class="d-flex justify-content-between align-items-center">
                         <strong>{{ slot }}</strong>
                         {% if locked %}
                             <span class="badge bg-warning text-dark">LOCKED</span>
-                            <input type="hidden" name="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
-                            <div>{{ existing[i].player_name if existing and existing|length > i else '' }}</div>
                         {% else %}
-                            <input type="hidden" name="slot_{{ i }}" id="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
-                            <div id="slot_display_{{ i }}">{{ existing[i].player_name if existing and existing|length > i else 'Empty' }}</div>
-                            <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="selectSlot({{ i }})">CHOOSE</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectSlot({{ i }}, '{{ slot }}')">CHOOSE</button>
                         {% endif %}
                     </div>
-                    {% endfor %}
-                    <button type="submit" class="btn btn-success mt-3">SAVE LINEUP</button>
+                    {% if locked %}
+                        <input type="hidden" name="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
+                        <div class="small">{{ existing[i].player_name if existing and existing|length > i else '' }}</div>
+                    {% else %}
+                        <input type="hidden" name="slot_{{ i }}" id="slot_{{ i }}" value="{{ existing[i].player_id if existing and existing|length > i else '' }}">
+                        <div class="small" id="slot_display_{{ i }}">{{ existing[i].player_name if existing and existing|length > i else 'Empty' }}</div>
+                    {% endif %}
                 </div>
-                <div class="col-md-9">
-                    <h4>AVAILABLE PLAYERS</h4>
-                    <input type="text" id="search" class="form-control mb-2" placeholder="Search by name..." onkeyup="filterPlayers()">
-                    <select id="posFilter" class="form-select mb-2" onchange="filterPlayers()">
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100 mt-2">SAVE LINEUP</button>
+            </div>
+            <div class="player-col">
+                <h4>AVAILABLE PLAYERS</h4>
+                <div class="d-flex gap-2 mb-2">
+                    <input type="text" id="search" class="form-control form-control-sm" placeholder="Search by name..." onkeyup="filterPlayers()">
+                    <select id="posFilter" class="form-select form-select-sm" style="max-width: 160px;" onchange="filterPlayers()">
                         <option value="">All Positions</option>
                         <option value="QB">QB</option>
                         <option value="RB">RB</option>
                         <option value="WR">WR</option>
                         <option value="TE">TE</option>
+                        <option value="FLEX">FLEX (RB/WR/TE)</option>
                         <option value="DEF">DEF</option>
                     </select>
-                    <div class="player-table">
-                        <table class="table table-sm table-hover table-striped" id="playerTable">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Pos</th>
-                                    <th>Team</th>
-                                    <th>Season Pts</th>
-                                    <th>Proj</th>
-                                    <th>Injury</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="playerBody"></tbody>
-                        </table>
-                    </div>
+                </div>
+                <div class="player-table">
+                    <table class="table table-sm table-hover table-striped" id="playerTable">
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th>Name</th>
+                                <th>Pos</th>
+                                <th>Team</th>
+                                <th>Season Pts</th>
+                                <th>Proj</th>
+                                <th>Injury</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerBody"></tbody>
+                    </table>
                 </div>
             </div>
         </form>
@@ -116,10 +124,13 @@
             body.innerHTML = '';
             let filtered = allPlayers.filter(p => {
                 if (q && !p.name.toLowerCase().includes(q)) return false;
-                if (pos && p.position !== pos) return false;
+                if (pos === 'FLEX') {
+                    if (!['RB','WR','TE'].includes(p.position)) return false;
+                } else if (pos && p.position !== pos) {
+                    return false;
+                }
                 return true;
             });
-            // Already sorted by season_pts from the API; re-sort in case of filter
             filtered.sort((a, b) => (b.season_pts || 0) - (a.season_pts || 0));
             filtered.forEach(p => {
                 const proj = projections[p.id];
@@ -132,9 +143,15 @@
             });
         }
 
-        function selectSlot(i) {
+        function selectSlot(i, slotName) {
+            // Clear previous highlight
+            document.querySelectorAll('.slot-box').forEach(el => el.classList.remove('active-slot'));
+            document.getElementById('slotbox_' + i).classList.add('active-slot');
             currentSlot = i;
-            alert('Now click Select on a player in the table.');
+            // Auto-filter to the slot's position
+            const filterVal = slotName === 'FLEX' ? 'FLEX' : slotName;
+            document.getElementById('posFilter').value = filterVal;
+            filterPlayers();
         }
 
         function pickPlayer(id, name) {
@@ -144,6 +161,7 @@
             }
             document.getElementById('slot_' + currentSlot).value = id;
             document.getElementById('slot_display_' + currentSlot).textContent = name;
+            document.getElementById('slotbox_' + currentSlot).classList.remove('active-slot');
             currentSlot = null;
         }
 
