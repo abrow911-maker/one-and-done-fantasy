@@ -33,7 +33,7 @@
     </nav>
     <div class="container-fluid mt-4">
         <h2>SET LINEUP - WEEK {{ week }}</h2>
-        <p class="text-info">Each slot stays editable until that player's game kicks off. Projections and trending from Sleeper.</p>
+        <p class="text-info">Players sorted by position, then by team. Each slot locks when that player's game kicks off.</p>
         {% if trending %}
         <div class="mb-3">
             <strong>Trending Adds (24h):</strong>
@@ -100,10 +100,21 @@
         let currentSlot = null;
         let allPlayers = [];
         const projections = {{ projections | tojson }};
+        const posOrder = {"QB": 0, "RB": 1, "WR": 2, "TE": 3, "DEF": 4};
 
         async function loadPlayers() {
             const res = await fetch('/api/players');
             allPlayers = await res.json();
+            // Sort by position, then team, then name
+            allPlayers.sort((a, b) => {
+                const pa = posOrder[a.position] ?? 99;
+                const pb = posOrder[b.position] ?? 99;
+                if (pa !== pb) return pa - pb;
+                const ta = (a.team || "ZZZ");
+                const tb = (b.team || "ZZZ");
+                if (ta !== tb) return ta.localeCompare(tb);
+                return (a.name || "").localeCompare(b.name || "");
+            });
             filterPlayers();
         }
 
@@ -116,11 +127,12 @@
                 if (q && !p.name.toLowerCase().includes(q)) return false;
                 if (pos && p.position !== pos) return false;
                 return true;
-            }).slice(0, 200).forEach(p => {
+            }).forEach(p => {
                 const proj = projections[p.id];
                 const projPts = proj ? proj.pts : '';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${p.name}</td><td>${p.position}</td><td>${p.team}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${p.name.replace(/'/g, "\\'")}')">Select</button></td>`;
+                const safeName = (p.name || "").replace(/'/g, "\\'");
+                tr.innerHTML = `<td>${p.name}</td><td>${p.position}</td><td>${p.team || ''}</td><td>${projPts}</td><td class="injury">${p.injury_status || ''}</td><td><button type="button" class="btn btn-sm btn-primary" onclick="pickPlayer('${p.id}', '${safeName}')">Select</button></td>`;
                 body.appendChild(tr);
             });
         }
