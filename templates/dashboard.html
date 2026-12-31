@@ -33,7 +33,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ league.name }}</h5>
                     <p class="card-text">Season: {{ league.season }} • Scoring: {{ league.scoring }}</p>
-                    <a href="{{ url_for('league', league_id=league.id) }}" class="btn btn-primary">ENTER LEAGUE</a>
+                    <a href="/league/{{ league.id }}" class="btn btn-primary">ENTER LEAGUE</a>
                 </div>
             </div>
             {% endfor %}
