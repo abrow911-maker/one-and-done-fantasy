@@ -11,18 +11,19 @@
         .btn-primary { background: #ff8c00; color: #2a1c0e; border: none; font-weight: bold; }
         .btn-primary:hover { background: #e67e00; }
         h2 { color: #ff8c00; text-transform: uppercase; }
+        a.btn { display: inline-block; text-decoration: none; }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="/dashboard">ONE AND DONE FF</a>
-            <span class="navbar-text text-white">{{ session.username }} | <a href="/logout">LOGOUT</a></span>
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">ONE AND DONE FF</a>
+            <span class="navbar-text text-white">{{ session.username }} | <a href="{{ url_for('logout') }}">LOGOUT</a></span>
         </div>
     </nav>
     <div class="container mt-4">
         <h2>YOUR LEAGUES</h2>
-        <a href="/create_league" class="btn btn-primary mb-3">CREATE NEW LEAGUE</a>
+        <a href="{{ url_for('create_league') }}" class="btn btn-primary mb-3">CREATE NEW LEAGUE</a>
         
         {% if leagues %}
             {% for league in leagues %}
@@ -30,7 +31,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ league.name }}</h5>
                     <p class="card-text">Season: {{ league.season }} • Scoring: {{ league.scoring }}</p>
-                    <a href="/league/{{ league.id }}" class="btn btn-primary">ENTER LEAGUE</a>
+                    <a href="{{ url_for('league', league_id=league.id) }}" class="btn btn-primary">ENTER LEAGUE</a>
                 </div>
             </div>
             {% endfor %}
