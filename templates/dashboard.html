@@ -16,14 +16,14 @@
 <body>
     <nav class="navbar navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('dashboard') }}">ONE AND DONE FF</a>
-            <span class="navbar-text text-white">{{ session.username }} | <a href="{{ url_for('logout') }}">LOGOUT</a></span>
+            <a class="navbar-brand" href="/dashboard">ONE AND DONE FF</a>
+            <span class="navbar-text text-white">{{ session.username }} | <a href="/logout">LOGOUT</a></span>
         </div>
     </nav>
     <div class="container mt-4">
         <h2>YOUR LEAGUES</h2>
         {% if can_create_league %}
-        <a href="{{ url_for('create_league') }}" class="btn btn-primary mb-3">CREATE NEW LEAGUE</a>
+        <a href="/create_league" class="btn btn-primary mb-3">CREATE NEW LEAGUE</a>
         {% endif %}
         
         {% if leagues %}
@@ -32,9 +32,7 @@
                 <div class="card-body">
                     <h5 class="card-title">{{ league.name }}</h5>
                     <p class="card-text">Season: {{ league.season }} • Scoring: {{ league.scoring }}</p>
-                    <form method="get" action="/league/{{ league.id }}" style="display:inline;">
-                        <button type="submit" class="btn btn-primary">ENTER LEAGUE</button>
-                    </form>
+                    <a href="/league/{{ league.id }}" class="btn btn-primary" onclick="window.location.href='/league/{{ league.id }}'; return false;">ENTER LEAGUE</a>
                 </div>
             </div>
             {% endfor %}
